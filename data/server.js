@@ -33,6 +33,31 @@ const clearSession = () => {
   emitAuthChange({ loggedIn: false });
 };
 
+let refreshPromise;
+
+export function refreshAccessToken() {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return Promise.reject(new Error("No refresh token"));
+
+  if (!refreshPromise) {
+    refreshPromise = axios.post(
+      `${url}/auth/refreshToken`,
+      { refreshToken },
+      { headers: { apikey } },
+    ).then(({ data }) => {
+      if (getRefreshToken() !== refreshToken || !data.access_token) {
+        throw new Error("Session could not be refreshed");
+      }
+      localStorage.setItem("access_token", data.access_token);
+      emitAuthChange({ loggedIn: true, user: data.user });
+      return data.access_token;
+    }).finally(() => {
+      refreshPromise = undefined;
+    });
+  }
+  return refreshPromise;
+}
+
 const AUTH_PATHS = ["auth/login", "auth/refreshToken"];
 
 api.interceptors.request.use(
@@ -107,20 +132,11 @@ api.interceptors.response.use(
     isRefreshing = true;
 
     try {
-      const { data } = await axios.post(
-        `${url}/auth/refreshToken`,
-        { refreshToken },
-        { headers: { apikey } },
-      );
-
-      localStorage.setItem("access_token", data.access_token);
-
-      emitAuthChange({ loggedIn: true, user: data.user });
-
-      processQueue(null, data.access_token);
+      const accessToken = await refreshAccessToken();
+      processQueue(null, accessToken);
 
       originalRequest.headers = originalRequest.headers || {};
-      originalRequest.headers.Authorization = `Bearer ${data.access_token}`;
+      originalRequest.headers.Authorization = `Bearer ${accessToken}`;
 
       return api(originalRequest);
     } catch (refreshError) {

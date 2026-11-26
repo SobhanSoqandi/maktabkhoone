@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { LuShoppingBag } from "react-icons/lu";
+import { FaArrowLeftLong } from "react-icons/fa6";
 
 import CartList from "./(cart-list)/CartList";
 import CartSummary from "./(cart-list)/CartSummary";
 import useGet from "../(hooks)/useGet";
 import EmptyCart from "./(cart-list)/EmptyCart";
-import BackButton from "../(components)/BackButton";
 
 function CartLoading() {
   return (
@@ -60,7 +59,13 @@ export default function Page() {
               </span>
             </div>
 
-            <BackButton lable="بازگشت" />
+            <Link
+              href="/Home"
+              className="flex items-center gap-2 rounded-xl bg-blue-50 p-2 text-blue-500"
+            >
+              بازگشت
+              <FaArrowLeftLong aria-hidden="true" />
+            </Link>
           </div>
 
           <CartList courses={cart.items} />
@@ -68,6 +73,12 @@ export default function Page() {
 
         <div className="order-1 lg:order-2 col-span-12 lg:col-span-4">
           <CartSummary courses={cart} />
+          <Link
+            href="/Home/courses"
+            className="mt-3 block rounded-xl border border-emerald-200 bg-white px-4 py-3 text-center font-semibold text-emerald-800 hover:bg-emerald-50"
+          >
+            مشاهدهٔ دوره‌ها
+          </Link>
         </div>
       </div>
     </div>
