@@ -1,19 +1,33 @@
-"use client"
+"use client";
 
+import Image from "next/image";
 import { toPersianNumbers } from "@/app/Utils/toPersianNumbers";
 import { useAuth } from "@/context/AuthContext";
 import { loginContext } from "@/context/LoginContext";
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useContext } from "react";
-import { FiBook, FiChevronLeft, FiChevronsRight, FiFileText, FiLogOut, FiUserPlus, FiUsers, FiX } from "react-icons/fi"
+import {
+  FiBook,
+  FiChevronLeft,
+  FiChevronsRight,
+  FiFileText,
+  FiLogOut,
+  FiUserPlus,
+  FiUsers,
+  FiX
+} from "react-icons/fi";
 import { MdDashboard } from "react-icons/md";
+import { base_url } from "../../../../data/info";
+import { BsImages } from "react-icons/bs";
+import { BiCategory } from "react-icons/bi";
 
 const menu = [
   {
     items: [
-    {  label : "داشبورد", href: "/admin", icon : MdDashboard }
-
+    {  label : "داشبورد", href: "/admin", icon : MdDashboard },
+    {  label : " اسلایدر ", href: "/admin/slider", icon : BsImages },
+    {  label : " دسته بندی ها ", href: "/admin/categories", icon : BiCategory },
     ]
   },
   {
@@ -37,7 +51,7 @@ export default function Sidebar({ open, onClose }) {
 
   const { user, setUser } = useAuth();
 
-  console.log("user is : ", user)
+
 
   const { setIsLogin } = useContext(loginContext);
 
@@ -117,7 +131,10 @@ export default function Sidebar({ open, onClose }) {
 
               <div className="space-y-1.5">
                 {items.map(({ label, href, icon: Icon }) => {
-                  const active = pathname === href || pathname.startsWith(`${href}/`)
+                 const active =
+  href === "/admin"
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
                   return (
                     <Link
                       key={href}
