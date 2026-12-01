@@ -9,12 +9,12 @@ import {
 } from "react-icons/hi2";
 
 export const sidebarItems = [
-  {
-    id: 1,
-    title: "داشبورد ",
-    href: "/dashboard",
-    icon: HiOutlineSquares2X2,
-  },
+  // {
+  //   id: 1,
+  //   title: "داشبورد ",
+  //   href: "/dashboard",
+  //   icon: HiOutlineSquares2X2,
+  // },
    {
     id: 2,
     title: "دوره‌های من",
