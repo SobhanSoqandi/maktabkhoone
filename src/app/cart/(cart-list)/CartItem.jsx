@@ -12,7 +12,7 @@ export default function CartItem({ course }) {
   const queryClient = useQueryClient();
 
   const { mutate: delete_course } = useMutationData(
-    `cart-course/${course.cart_course_id}`,
+    `cart/items/${course.cart_course_id}`,
     "delete",
     "course_delete",
     "دوره با موفقیت حذف شد ",

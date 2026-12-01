@@ -1,8 +1,7 @@
 
 "use client";
 
-import CourcesCard from "../courses/CourcesCard";
-import { WishListContext } from "@/context/WishListContext";
+import { useAuth } from "@/context/AuthContext";
 import WishlistCourseCard from "./WishlistCard";
 import useGet from "@/app/(hooks)/useGet";
 import Loading from "@/app/(components)/Loading";
@@ -10,9 +9,11 @@ import { FiBookmark, FiBookOpen, FiHeart } from "react-icons/fi";
 import { toPersianNumbers } from "@/app/Utils/toPersianNumbers";
 
 export default function MyList() {
-  const { data: myCourse, isLoading } = useGet(
+  const { user, isLoggedIn, loading } = useAuth();
+  const { data: myCourse = [], isLoading } = useGet(
     "wishlists/me/courses",
-    "wishlist_course",
+    ["wishlist_course", user?.id],
+    { enabled: !loading && isLoggedIn },
   );
 
   return (

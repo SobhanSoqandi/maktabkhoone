@@ -1,77 +1,31 @@
 "use client";
 
-import { FaGift } from "react-icons/fa";
+import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { TbInvoice } from "react-icons/tb";
-import Paymentselector from "./Paymentselector";
+import { api } from "../../../../data/server";
+
+const money = (value) => Number(value).toLocaleString("fa-IR");
 
 export default function CartSummary({ courses }) {
-  // const totalPrice = courses.reduce(
-  //   (sum, item) => sum + Number(item.course.price),
-  //   0,
-  // );
-
-  // const totalDiscount = courses.reduce((sum, item) => sum + item.discount, 0);
-
-  // const payablePrice = courses.reduce((sum, item) => sum + item.price, 0);
+  const router = useRouter();
+  const order = useMutation({
+    mutationFn: async () => (await api.post("order")).data,
+    onSuccess: ({ id }) => router.push(`/orders/${id}/review`),
+  });
 
   return (
-    <div className="bg-white p-5 border border-gray-200 rounded-3xl">
-      <div className="flex gap-2 mb-7 text-2xl">
-        <TbInvoice />
-        <h1 className="font-black text-xl">صورت حساب</h1>
-      </div>
-
-      <div className="space-y-6">
-        {/* مبلغ کل */}
-
-        <div className="flex justify-between items-center">
-          <span className="text-gray-500">مبلغ کل</span>
-
-          <span className="font-bold">{courses.price} تومان</span>
-        </div>
-
-        {/* تخفیف */}
-
-        <div className="flex justify-between items-center">
-          <span className="text-gray-500">تخفیف</span>
-
-          <span className="font-bold text-teal-600">
-            {courses.total_discount.toLocaleString("fa-IR")} تومان
-          </span>
-        </div>
-
-        <div className="relative flex items-center w-full max-w-md">
-          <FaGift className="right-3 text-xl z-10 absolute text-blue-500" />
-
-          <input
-            type="text"
-            className="pr-10 pl-20 w-full input"
-            placeholder="کد تخفیف را وارد کنید"
-          />
-
-          <button className="left-1 absolute btn btn-success">اعمال</button>
-        </div>
-
-        <hr className="border-gray-200" />
-
-        <Paymentselector />
-
-        <div className="flex justify-between items-center">
-          <span className="text-lg">مبلغ قابل پرداخت</span>
-
-          <span className="text-xl">
-            {courses.total_price.toLocaleString("fa-IR")} تومان
-          </span>
-        </div>
-      </div>
-
-      <button className="mt-8 p-4 w-full btn btn-success bg-emerald-500">
-        ادامه فرایند خرید
+    <aside dir="rtl" className="rounded-3xl border border-slate-200 bg-white p-5">
+      <h2 className="mb-6 flex items-center gap-2 text-xl font-bold"><TbInvoice /> خلاصهٔ سبد</h2>
+      <dl className="space-y-4 text-sm">
+        <div className="flex justify-between"><dt>جمع دوره‌ها</dt><dd>{money(courses.price)} تومان</dd></div>
+        <div className="flex justify-between text-emerald-700"><dt>تخفیف دوره‌ها</dt><dd>{money(courses.total_discount)} تومان</dd></div>
+        <div className="flex justify-between border-t border-slate-200 pt-4 font-bold"><dt>مبلغ قابل پرداخت</dt><dd>{money(courses.total_price)} تومان</dd></div>
+      </dl>
+      {order.isError && <p role="alert" className="mt-4 text-sm text-red-700">باز کردن سفارش ممکن نشد. دوباره تلاش کنید.</p>}
+      <button type="button" disabled={order.isPending} onClick={() => order.mutate()} className="mt-6 w-full rounded-xl bg-emerald-700 px-4 py-3 font-bold text-white disabled:opacity-60">
+        {order.isPending ? "در حال آماده‌سازی سفارش…" : "ادامه خرید"}
       </button>
-
-      <p className="mt-5 text-gray-500 text-xs text-center leading-6">
-        با ادامه فرایند خرید، قوانین و مقررات مکتب‌خونه را می‌پذیرم.
-      </p>
-    </div>
+    </aside>
   );
 }
