@@ -24,12 +24,10 @@ export const primaryNavItems = [
     ],
 
   },
-  { label: "آمارها", href: "/teacher-panel/stats", icon: FiTrendingUp },
-  { label: "گزارش درآمد", href: "/income", icon: FiFileText },
+  { label: " آمار درآمد ", href: "/teacher-panel/stats", icon: FiTrendingUp },
   { label: "قراردادها", href: "/contracts", icon: FiEdit2 },
 ];
 
 export const secondaryNavItems = [
   { label: "پشتیبانی", href: "/teacher-panel/support", icon: FiHeadphones },
-  { label: "راهنما", href: "/guide", icon: FiInfo },
 ];

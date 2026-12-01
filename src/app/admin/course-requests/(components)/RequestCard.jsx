@@ -1,12 +1,17 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import useMutationData from "@/app/(hooks)/useMutationData";
+import { base_url } from "../../../../../data/info";
 import { toPersianDate } from "@/app/Utils/date";
 import { toPersianNumbers } from "@/app/Utils/toPersianNumbers";
 import { FiCalendar, FiCheck, FiCheckCircle, FiClock, FiImage, FiTag, FiUser, FiX, FiXCircle } from "react-icons/fi";
 
 const levels = { beginner: "مبتدی", intermediate: "متوسط", advanced: "پیشرفته" };
 
-const statusKey = { draft: "pending", pending: "pending", published: "approved", approved: "approved", rejected: "rejected" };
+export const statusKey = { draft: "pending", pending: "pending", published: "approved", approved: "approved", rejected: "rejected" };
 
-const statuses = {
+export const statuses = {
   pending: {
     label: "در انتظار تأیید",
     Icon: FiClock,
@@ -37,6 +42,14 @@ const statuses = {
 };
 
 export default function RequestCard({ course }) {
+  const queryClient = useQueryClient();
+  const { mutate, isPending } = useMutationData(
+    "admin/course/published",
+    "post",
+    "publish-course",
+    "دوره با موفقیت تأیید شد",
+    { onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-courses"] }) },
+  );
   const key = statusKey[course.status] || "pending";
   const s = statuses[key];
   const price = course.is_free || Number(course.price) === 0 ? "رایگان" : `${Number(course.price).toLocaleString("fa-IR")} تومان`;
@@ -55,7 +68,7 @@ export default function RequestCard({ course }) {
     >
       <div className={`relative h-52 overflow-hidden bg-gradient-to-br ${s.banner}`}>
         {course.banner ? (
-          <img src={course.banner} alt={course.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <img src={base_url + course.banner} alt={course.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
         ) : (
           <div className="flex h-full items-center justify-center">
             <span className="flex h-20 w-20 items-center justify-center rounded-[26px] bg-white/60 text-slate-400 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl">
@@ -98,14 +111,18 @@ export default function RequestCard({ course }) {
           <div className="flex gap-3">
             <button
               type="button"
-              className="flex flex-1 items-center justify-center gap-2 rounded-[17px] cursor-pointer hover:bg-[#00beab] bg-[#00b19f] py-3 text-sm font-semibold text-white"
+              disabled={isPending}
+              onClick={() => mutate({ data: { course_id: course.id } })}
+              className="flex flex-1 items-center justify-center gap-2 rounded-[17px] cursor-pointer hover:bg-[#00beab] bg-[#00b19f] py-3 text-sm font-semibold text-white disabled:opacity-60"
             >
               <FiCheck size={18} />
-              تأیید
+              {isPending ? "در حال تأیید..." : "تأیید"}
             </button>
             <button
               type="button"
-              className="flex flex-1 items-center justify-center gap-2 rounded-[17px] cursor-pointer hover:bg-[#ff3b30]/20 bg-[#ff3b30]/10 py-3 text-sm font-semibold text-[#ff3b30]"
+              disabled
+              title="API رد درخواست هنوز متصل نشده است"
+              className="flex flex-1 items-center justify-center gap-2 rounded-[17px] cursor-not-allowed opacity-50 hover:bg-[#ff3b30]/20 bg-[#ff3b30]/10 py-3 text-sm font-semibold text-[#ff3b30]"
             >
               <FiX size={18} />
               رد

@@ -1,3 +1,4 @@
+import { base_url } from "../../../../../data/info";
 import { toPersianDate } from "@/app/Utils/date";
 import { toPersianNumbers } from "@/app/Utils/toPersianNumbers";
 import { FiCalendar, FiClock, FiEdit2, FiEye, FiFileText, FiImage, FiTag, FiTrash2, FiUser, FiCheckCircle } from "react-icons/fi";
@@ -45,7 +46,7 @@ export default function CourseCard({ course }) {
     >
       <div className={`relative h-52 overflow-hidden bg-gradient-to-br ${s.banner}`}>
         {course.banner ? (
-          <img src={course.banner} alt={course.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <img src={base_url + course.banner} alt={course.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
         ) : (
           <div className="flex h-full items-center justify-center">
             <span className="flex h-20 w-20 items-center justify-center rounded-[26px] bg-white/60 text-slate-400 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl">

@@ -37,10 +37,7 @@ export default function MyList() {
                 دوره‌های ذخیره‌شده
               </h1>
 
-              {/* <p className="max-w-lg text-sm leading-7 text-gray-500 sm:text-base">
-                دوره‌های موردعلاقه‌ات را یکجا داشته باش و هر زمان که خواستی
-                به آن‌ها برگرد.
-              </p> */}
+             
             </div>
           </div>
 
@@ -95,7 +92,7 @@ export default function MyList() {
           </p>
 
           <div className="relative mx-auto mt-6 flex w-fit items-center gap-2 rounded-full bg-blue-50 px-4 py-2 text-xs font-medium text-blue-700">
-            <FiHeart size={14} />
+            <FiHeart className="text-rose-600" size={14} />
             <span>دوره‌های موردعلاقه‌ات را اینجا نگه دار</span>
           </div>
         </div>

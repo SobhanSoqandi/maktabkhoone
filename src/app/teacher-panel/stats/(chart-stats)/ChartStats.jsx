@@ -1,22 +1,15 @@
 "use client";
+
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
-import { payments } from "../payments";
 import { toman, fdate } from "@/app/Utils/toPersianNumbers";
 
-const data = Object.values(
-  payments.reduce((acc, { date, amount }) => {
-    acc[date] = { date, amount: (acc[date]?.amount || 0) + amount };
-    return acc;
-  }, {})
-).sort((a, b) => a.date.localeCompare(b.date));
-
-export default function ChartStats() {
+export default function ChartStats({ points }) {
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-      <h2 className="mb-4 font-bold text-gray-900 ">نمودار درآمد (تومان)</h2>
+      <h2 className="mb-4 font-bold text-gray-900">نمودار درآمد (تومان)</h2>
       <div dir="ltr" className="h-80">
         <ResponsiveContainer>
-          <AreaChart data={data}>
+          <AreaChart data={points}>
             <defs>
               <linearGradient id="income" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#1E90FF" stopOpacity={0.4} />

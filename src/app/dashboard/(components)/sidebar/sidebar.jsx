@@ -14,7 +14,6 @@ import { loginContext } from "@/context/LoginContext";
 export default function Sidebar({ onClose }) {
   const { user , setUser } = useAuth();
 
-  console.log("this is user:" , user )
 
   
     const { setIsLogin } = useContext(loginContext);
@@ -85,12 +84,12 @@ export default function Sidebar({ onClose }) {
 
     <div className="relative mt-4 flex items-center justify-between border-t border-slate-200/70 pt-3">
       <span className="text-[11px] font-medium text-slate-400">
-        پنل کاربری
+         پنل دانشجو
       </span>
 
-      <span className="flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-600 ring-1 ring-blue-100">
-        <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-        مکتب‌خونه
+      <span className="flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-emerald-600 ring-1 ring-emerald-100">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        فعال
       </span>
     </div>
   </div>
