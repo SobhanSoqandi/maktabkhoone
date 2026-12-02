@@ -3,10 +3,10 @@
 
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { useAuth } from "@/app/(hooks)/useAuth";
 import CourcesCard from "./CourcesCard";
 import useGet from "@/app/(hooks)/useGet";
 import Loading from "@/app/(components)/Loading";
+import { useAuth } from "@/context/AuthContext";
 
 export default function MyCourse() {
   const { user, isLoggedIn, loading } = useAuth();
