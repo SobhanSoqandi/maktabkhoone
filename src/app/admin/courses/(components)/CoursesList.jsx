@@ -5,7 +5,7 @@ import Loading from "@/app/(components)/Loading";
 import CourseCard from "./CourseCard";
 
 export default function CoursesList() {
-  const { data: courses = [], isLoading } = useGet("admin/coursecourses", "admin-courses");
+  const { data: courses = [], isLoading } = useGet("admin/course/courses", "admin-courses");
 
   if (isLoading) return <Loading lable="درحال بارگیری . . ." />;
 

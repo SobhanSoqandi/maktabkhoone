@@ -5,14 +5,18 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { getAccessToken, getRefreshToken } from "@/app/(function)/getToken";
 import { api, onAuthChange, refreshAccessToken } from "../../data/server";
 
-function hasUsableAccessToken(token) {
+function getAccessTokenPayload(token) {
   try {
     const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const { exp } = JSON.parse(atob(payload));
-    return typeof exp === "number" && exp * 1000 > Date.now();
+    return JSON.parse(atob(payload));
   } catch {
-    return false;
+    return null;
   }
+}
+
+function hasUsableAccessToken(token) {
+  const exp = getAccessTokenPayload(token)?.exp;
+  return typeof exp === "number" && exp * 1000 > Date.now();
 }
 
 const AuthContext = createContext(null);
@@ -72,10 +76,15 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const role = user && hasUsableAccessToken(getAccessToken())
+    ? getAccessTokenPayload(getAccessToken())?.role
+    : null;
+
   return (
     <AuthContext.Provider
       value={{
         user,
+        role,
         setUser,
         loading,
         loadUser,

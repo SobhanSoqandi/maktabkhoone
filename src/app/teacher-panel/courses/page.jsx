@@ -11,6 +11,15 @@ export default function CoursesPage() {
   const { data: courses, isLoading } = useGet("course/teacher/me", [
     "get_teacher_course",
   ]);
+  const { data: requests = [] } = useGet("teacher-requests/me", [
+    "teacher-requests",
+  ]);
+
+  const pendingCourseIds = new Set(
+    requests
+      .filter((request) => request.request_type === "publish_course" && request.status === "pending")
+      .map((request) => request.course_id),
+  );
 
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -48,7 +57,11 @@ export default function CoursesPage() {
           <Loading lable=" درحال  دریافت دوره ها . . . " />
         ) : filteredCourses.length > 0 ? (
           filteredCourses.map((course) => (
-            <CourseCard key={course.id} course={course} />
+            <CourseCard
+              key={course.id}
+              course={course}
+              publicationPending={pendingCourseIds.has(course.id)}
+            />
           ))
         ) : (
           <div className="py-16 border border-slate-200 border-dashed rounded-2xl text-slate-400 text-sm text-center">

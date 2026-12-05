@@ -1,15 +1,19 @@
 
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
 import { toPersianDate } from "@/app/Utils/date";
 import { toPersianNumbers } from "@/app/Utils/toPersianNumbers";
+import { base_url } from "../../../../../data/info";
+import TeacherRevenueModal from "./TeacherRevenueModal";
 import {
   FiAward,
   FiCalendar,
   FiCheckCircle,
   FiCreditCard,
-  FiEdit2,
   FiEye,
   FiHash,
-  FiTrash2,
   FiUser,
 } from "react-icons/fi";
 
@@ -20,18 +24,15 @@ const gradients = [
   "from-orange-400 to-rose-500",
 ];
 
-const actions = [
-  { Icon: FiEye, label: "مشاهده", style: "bg-[#007aff]/10 text-[#007aff]" },
-  { Icon: FiEdit2, label: "ویرایش", style: "bg-[#ff9f0a]/10 text-[#c93400]" },
-  { Icon: FiTrash2, label: "حذف", style: "bg-[#ff3b30]/10 text-[#ff3b30]" },
-];
-
 export default function TeacherCard({ teacher }) {
+  const [revenueOpen, setRevenueOpen] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
   const user = teacher.user;
   const profile = user?.student_profile;
 
   const name = profile?.name || user?.username || "بدون نام";
   const lastname = profile?.last_name || "";
+  const avatarUrl = user?.avatar ? new URL(user.avatar, `${base_url}/`).href : null;
 
   const meta = [
     {
@@ -73,10 +74,14 @@ export default function TeacherCard({ teacher }) {
           {teacher.is_verified ? "تأیید شده" : "در انتظار تأیید"}
         </span>
 
-        {user?.avatar ? (
-          <img
-            src={`http://127.0.0.1:8000${user.avatar}`}
+        {avatarUrl && !avatarError ? (
+          <Image
+            src={avatarUrl}
             alt={name}
+            width={96}
+            height={96}
+            unoptimized
+            onError={() => setAvatarError(true)}
             className="h-24 w-24 rounded-full object-cover ring-4 ring-white shadow-lg"
           />
         ) : (
@@ -119,19 +124,22 @@ export default function TeacherCard({ teacher }) {
           ))}
         </div>
 
-        <div className="flex gap-3">
-          {actions.map(({ Icon, label, style }) => (
-            <button
-              key={label}
-              type="button"
-              className={`flex flex-1 items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold shadow transition-all duration-200 hover:brightness-95 active:scale-95 ${style}`}
-            >
-              <Icon size={17} />
-              {label}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          onClick={() => setRevenueOpen(true)}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+        >
+          <FiEye size={17} />
+          مشاهده ریز درآمدها
+        </button>
       </div>
+      {revenueOpen && (
+        <TeacherRevenueModal
+          teacher={teacher}
+          teacherName={`${name} ${lastname}`.trim()}
+          onClose={() => setRevenueOpen(false)}
+        />
+      )}
     </article>
   );
 }

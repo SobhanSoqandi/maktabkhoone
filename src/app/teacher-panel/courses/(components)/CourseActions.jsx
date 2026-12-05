@@ -2,12 +2,8 @@
 
 import Link from "next/link";
 import { FiArrowLeft } from "react-icons/fi";
-
-const primaryActionByStatus = {
-  "in-progress": { label: "درخواست انتشار", className: "bg-teal-600 text-white hover:bg-teal-500" },
-  published: { label: "مشاهده دوره", className: "bg-emerald-600 text-white hover:bg-emerald-700" },
-  draft: { label: "ادامه ساخت دوره", className: "bg-blue-500 text-white hover:bg-blue-400" },
-};
+import { useQueryClient } from "@tanstack/react-query";
+import useMutationData from "@/app/(hooks)/useMutationData";
 
 function SecondaryLink({ href, label, icon: Icon }) {
   return (
@@ -21,23 +17,44 @@ function SecondaryLink({ href, label, icon: Icon }) {
   );
 }
 
-export function CourseActions({ courseId, status }) {
-  const primary = primaryActionByStatus[status];
+export function CourseActions({ courseId, status, publicationPending = false }) {
+  const queryClient = useQueryClient();
+  const { mutate, isPending } = useMutationData(
+    `teacher-requests/publish/${courseId}`,
+    "post",
+    `publish-course-${courseId}`,
+    "درخواست انتشار دوره ثبت شد",
+    {
+      onSuccess: ({ data: request }) => {
+        queryClient.setQueryData(["teacher-requests"], (current = []) => [
+          ...current,
+          request,
+        ]);
+        queryClient.invalidateQueries({ queryKey: ["teacher-requests"] });
+      },
+    },
+  );
   const detailHref = `/teacher-panel/courses/${courseId}`;
+  const canRequestPublication = status === "draft" || status === "in-progress";
 
   return (
     <div className="flex flex-wrap items-stretch gap-2 sm:items-center sm:gap-2.5">
       <SecondaryLink href={`${detailHref}/detail`} label="اطلاعات دوره" icon={FiArrowLeft} />
       <SecondaryLink href={`${detailHref}/chapters`} label="مشاهده فصل‌ها" icon={FiArrowLeft} />
-      <button
-        type="button"
-        className={[
-          "btn btn-primary text-xs text-nowrap flex-1 font-semibold transition-colors sm:flex-none",
-          primary.className,
-        ].join(" ")}
-      >
-        {primary.label}
-      </button>
+      {canRequestPublication && (
+        <button
+          type="button"
+          onClick={() => mutate()}
+          disabled={isPending || publicationPending}
+          className="btn btn-primary flex-1 bg-teal-600 text-xs font-semibold text-nowrap transition-colors hover:bg-teal-500 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
+        >
+          {isPending
+            ? "در حال ارسال..."
+            : publicationPending
+              ? "در انتظار بررسی"
+              : "درخواست انتشار"}
+        </button>
+      )}
     </div>
   );
 }

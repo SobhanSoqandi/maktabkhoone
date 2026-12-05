@@ -24,7 +24,7 @@ export default function CourseLayout({ children }) {
           return (
             <Link
               key={tab.href}
-              href={tab.href}
+              href={tabPath}
               className={`border-b-2 px-5 py-3 text-sm font-medium ${
                 isActive
                   ? "border-cyan-600 text-cyan-600"

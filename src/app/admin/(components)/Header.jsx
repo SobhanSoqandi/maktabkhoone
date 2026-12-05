@@ -1,7 +1,8 @@
 
 "use client"
 
-import { FiMenu, FiSearch } from "react-icons/fi"
+import Link from "next/link"
+import { FiHome, FiMenu, FiSearch } from "react-icons/fi"
 import NotificationBell from "../(components)/NotificationBell"
 
 export default function Header({ open, onToggle }) {
@@ -30,7 +31,17 @@ export default function Header({ open, onToggle }) {
         </div>
       </div>
 
-      <NotificationBell />
+      <div className="flex shrink-0 items-center gap-2">
+        <Link
+          href="/Home"
+          aria-label="صفحه اصلی سایت"
+          className="flex items-center gap-2 rounded-2xl bg-slate-100 px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+        >
+          <FiHome className="h-5 w-5" aria-hidden="true" />
+          <span className="hidden sm:inline">صفحه اصلی</span>
+        </Link>
+        <NotificationBell />
+      </div>
     </header>
   )
 }

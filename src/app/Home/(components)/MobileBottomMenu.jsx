@@ -9,8 +9,8 @@ const navigationItems = [
     { id: 1, href: "/Home", label: "خانه", icon: <FiHome /> },
     { id: 2, href: "/Home/categories", label: "دسته‌بندی", icon: <FiGrid /> },
     { id: 3, href: "/Home/courses", label: "دوره‌ها", icon: <FiBook /> },
-    { id: 3, href: "/cart", label: "سبد خرید", icon: <BsCart /> },
-    { id: 4, href: "/dashboard", label: "حساب", icon: <FiUser /> },
+    { id: 4, href: "/cart", label: "سبد خرید", icon: <BsCart /> },
+    { id: 5, href: "/dashboard", label: "حساب", icon: <FiUser /> },
 ];
 
 export default function MobileBottomMenu() {
