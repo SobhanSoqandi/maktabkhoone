@@ -7,14 +7,39 @@ import useGet from "@/app/(hooks)/useGet";
 import Loading from "@/app/(components)/Loading";
 import { FiBookmark, FiBookOpen, FiHeart } from "react-icons/fi";
 import { toPersianNumbers } from "@/app/Utils/toPersianNumbers";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import useMutationData from "@/app/(hooks)/useMutationData";
 
 export default function MyList() {
   const { user, isLoggedIn, loading } = useAuth();
+  const queryClient = useQueryClient();
+  const [removingId, setRemovingId] = useState(null);
   const { data: myCourse = [], isLoading } = useGet(
     "wishlists/me/courses",
     ["wishlist_course", user?.id],
     { enabled: !loading && isLoggedIn },
   );
+
+  const { mutate: removeCourse, isPending: isRemovingCourse } = useMutationData(
+    "wishlists",
+    "delete",
+    "remove-wishlist",
+    "دوره از ذخیره‌شده‌ها حذف شد",
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["wishlist_course", user?.id] });
+        queryClient.invalidateQueries({ queryKey: ["getWishlist", user?.id] });
+      },
+      onSettled: () => setRemovingId(null),
+    },
+  );
+
+  const handleRemove = (wishlistId) => {
+    if (isRemovingCourse) return;
+    setRemovingId(wishlistId);
+    removeCourse({ params: { wishlist_id: wishlistId } });
+  };
 
   return (
     <section className="space-y-8">
@@ -67,10 +92,14 @@ export default function MyList() {
         </div>
       ) : myCourse.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {myCourse.map((course) => (
+          {myCourse.map((item) => (
             <WishlistCourseCard
-              key={course.course.id}
-              course={course.course}
+              key={item.id}
+              course={item.course}
+              wishlistId={item.id}
+              onRemove={handleRemove}
+              isRemoving={removingId === item.id}
+              removeDisabled={isRemovingCourse}
             />
           ))}
         </div>

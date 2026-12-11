@@ -8,8 +8,23 @@ export function CartButton({
   add_to_cart,
   inCart = false,
   adding = false,
+  getFreeAccess,
+  enrolling = false,
 }) {
   const { setActiveModal } = useModal();
+
+  if (course.is_free) {
+    return (
+      <button
+        type="button"
+        disabled={enrolling}
+        className="w-full btn btn-success"
+        onClick={getFreeAccess}
+      >
+        {enrolling ? "در حال ثبت‌نام..." : "ثبت‌نام رایگان"}
+      </button>
+    );
+  }
 
   if (inCart) {
     return (

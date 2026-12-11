@@ -2,22 +2,22 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { getAccessToken } from "../(function)/getToken";
+import { useAuth } from "@/context/AuthContext";
 
-export default function ProtectedRoute({ children }) {
+export default function ProtectedRoute({ children, requiredRole }) {
   const router = useRouter();
+  const { isLoggedIn, loading, role } = useAuth();
+  const hasAccess = isLoggedIn && (!requiredRole || role === requiredRole);
 
-  // useEffect(() => {
-  //   const token = getAccessToken();
+  useEffect(() => {
+    if (!loading && !hasAccess) {
+      router.replace("/Home");
+    }
+  }, [hasAccess, loading, router]);
 
-  //   if (!token) {
-  //     router.replace("/not-found");
-  //   }
-  // }, []);
-
-  // if (!getAccessToken()) {
-  //   return null;
-  // }
+  if (loading || !hasAccess) {
+    return null;
+  }
 
   return children;
 }

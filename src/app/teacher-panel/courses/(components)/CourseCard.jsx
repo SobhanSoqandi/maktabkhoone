@@ -3,7 +3,7 @@ import { CourseStatusBadge } from "./CourseStatusBadge";
 import { CourseThumbnail } from "./CourseThumbnail";
 import { CourseActions } from "./CourseActions";
 
-export function CourseCard({ course }) {
+export function CourseCard({ course, publicationPending }) {
   return (
     <div className="flex md:flex-row flex-col md:items-start gap-4 md:gap-6 bg-white p-4 sm:p-5 border border-slate-200 rounded-2xl">
       <CourseThumbnail image={course.banner} title={course.title} />
@@ -16,7 +16,11 @@ export function CourseCard({ course }) {
           </h3>
           <CourseStatusBadge status={course.status} />
         </div>
-        <CourseActions courseId={course.id} status={course.status} />
+        <CourseActions
+          courseId={course.id}
+          status={course.status}
+          publicationPending={publicationPending}
+        />
       </div>
     </div>
   );

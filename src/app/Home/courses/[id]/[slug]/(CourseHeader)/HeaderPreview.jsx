@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -67,19 +67,9 @@ export default function HeaderPreview({ course, section }) {
   });
 
   const hasAccess = !!user && !!isacces;
-  const [inCart, setIncart] = useState(
-    getCartItems(cart).some(
-      (item) => (item.course_id ?? item.course?.id) === course.id,
-    ),
+  const inCart = getCartItems(cart).some(
+    (item) => (item.course_id ?? item.course?.id) === course.id,
   );
-
-  useEffect(() => {
-    setIncart(
-      getCartItems(cart).some(
-        (item) => (item.course_id ?? item.course?.id) === course.id,
-      ),
-    );
-  }, [cart]);
 
   const wishDetail =
     wishlist?.find((item) => item.course_id === course.id) ?? null;
@@ -103,6 +93,27 @@ export default function HeaderPreview({ course, section }) {
       },
     },
   );
+
+  const { mutate: enrollFree, isPending: enrollingFree } = useMutationData(
+    `access/courses/${course.id}/free`,
+    "post",
+    ["free_access", course.id],
+    "دسترسی به دوره فعال شد",
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["access", course.id] });
+        queryClient.invalidateQueries({ queryKey: ["mycourse"] });
+      },
+    },
+  );
+
+  const handleFreeEnrollment = () => {
+    if (!user) {
+      toast.error("ابتدا وارد حساب کاربری خود شوید");
+      return;
+    }
+    enrollFree();
+  };
 
   const { mutate: saveCourse } = useMutationData(
     "wishlists",
@@ -210,6 +221,8 @@ export default function HeaderPreview({ course, section }) {
                   add_to_cart={add_to_cart}
                   inCart={inCart}
                   adding={adding}
+                  getFreeAccess={handleFreeEnrollment}
+                  enrolling={enrollingFree}
                 />
 
                 <Modal.Window name="add_cart">

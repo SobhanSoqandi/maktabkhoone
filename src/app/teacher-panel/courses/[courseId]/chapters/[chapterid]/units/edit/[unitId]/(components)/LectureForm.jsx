@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Input from "@/app/(components)/Input";
 import useMutationData from "@/app/(hooks)/useMutationData";
 import { FormField } from "./FormField";
+import { FiArrowRight } from "react-icons/fi";
 
 const numberFields = [
   { name: "order_index", label: "ترتیب جلسه" },
@@ -61,9 +62,18 @@ export function LectureForm({ unit }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
-      <h1 className="text-xl font-bold text-slate-900">
-        {isEdit ? "ویرایش جلسه ویدئویی" : "ایجاد جلسه ویدئویی"}
-      </h1>
+      <div className="space-y-4">
+        <Link
+          href={listPath}
+          className="inline-flex items-center gap-2 text-sm text-slate-500 transition-colors hover:text-blue-600"
+        >
+          <FiArrowRight size={17} />
+          بازگشت به جلسات فصل
+        </Link>
+        <h1 className="text-xl font-bold text-slate-900">
+          {isEdit ? "ویرایش جلسه ویدئویی" : "ایجاد جلسه ویدئویی"}
+        </h1>
+      </div>
 
       <Input
         label="عنوان ارائه"

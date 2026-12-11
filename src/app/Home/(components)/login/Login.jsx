@@ -5,28 +5,17 @@ import { FaBook, FaRegUser } from "react-icons/fa";
 import { TiShoppingCart } from "react-icons/ti";
 import Modal from "@/app/(components)/modal";
 import LoginForm from "./LoginForm";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import UserMenu from "./UserMenu";
-import { loginContext } from "@/context/LoginContext";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 
 export default function Login() {
-  const { isLogin } = useContext(loginContext);
-  const { user } = useAuth();
+  const { role, isLoggedIn, loading } = useAuth();
 
-  const [mounted, setMounted] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   const menuRef = useRef(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    setIsUserMenuOpen(false);
-  }, [isLogin]);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -47,13 +36,20 @@ export default function Login() {
     setIsUserMenuOpen((prev) => !prev);
   }
 
-  if (!mounted) {
+  if (loading) {
     return <div className="w-72 h-10" aria-hidden="true" />;
   }
 
   return (
     <>
-      {user?.role_id ? (
+      {role === "admin" ? (
+        <Link
+          href="/admin"
+          className="flex items-center gap-2 font-bold text-blue-700 hover:text-blue-900 text-sm transition-colors"
+        >
+          پنل ادمین
+        </Link>
+      ) : role === "teacher" ? (
         <Link
           href="/teacher-panel/courses"
           className="flex items-center gap-2 font-bold text-blue-700 hover:text-blue-900 text-sm transition-colors"
@@ -70,15 +66,17 @@ export default function Login() {
       )}
 
       <div>
-        {isLogin ? (
+        {isLoggedIn ? (
           <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard/courses"
-              className="btn btn-light text-gray-500"
-            >
-              <FaBook className="w-5 h-5" />
-              <span>دوره‌های من</span>
-            </Link>
+            {role !== "admin" && (
+              <Link
+                href="/dashboard/courses"
+                className="btn btn-light text-gray-500"
+              >
+                <FaBook className="w-5 h-5" />
+                <span>دوره‌های من</span>
+              </Link>
+            )}
 
             <Link
               href="/cart"
@@ -87,7 +85,7 @@ export default function Login() {
               <TiShoppingCart className="w-5 h-5" />
             </Link>
 
-            <div ref={menuRef} className="relative">
+            {role !== "admin" && <div ref={menuRef} className="relative">
               <button
                 type="button"
                 onClick={toggleUserMenu}
@@ -104,7 +102,7 @@ export default function Login() {
                   <UserMenu />
                 </div>
               )}
-            </div>
+            </div>}
           </div>
         ) : (
           <Modal>

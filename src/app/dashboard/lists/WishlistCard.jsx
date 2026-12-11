@@ -8,13 +8,12 @@ import { HiOutlineClock } from "react-icons/hi2";
 import { courseLevels } from "@/app/Utils/constants";
 import { toPersianNumbers } from "@/app/Utils/toPersianNumbers";
 import { IoMdPricetags } from "react-icons/io";
+import { FiBookmark } from "react-icons/fi";
 
-export default function WishlistCourseCard({ course }) {
+export default function WishlistCourseCard({ course, wishlistId, onRemove, isRemoving, removeDisabled }) {
   return (
-    <Link
-      href={`/Home/courses/${course.id}/${course.slug}`}
-      className="group block overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-100/60"
-    >
+    <div className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-100/60">
+      <Link href={`/Home/courses/${course.id}/${course.slug}`} className="block">
       <div className="relative h-48 overflow-hidden bg-blue-50">
         <Image
           src={`${base_url}${course.banner}`}
@@ -52,6 +51,18 @@ export default function WishlistCourseCard({ course }) {
           </div>
         </div>
       </div>
-    </Link>
+      </Link>
+      <button
+        type="button"
+        onClick={() => onRemove(wishlistId)}
+        disabled={removeDisabled}
+        aria-busy={isRemoving}
+        aria-label={`حذف ${course.title} از دوره‌های ذخیره‌شده`}
+        title="حذف از ذخیره‌شده‌ها"
+        className="absolute left-3 top-3 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-white/95 text-rose-600 shadow-sm transition hover:scale-105 hover:bg-rose-50 disabled:cursor-wait disabled:opacity-50"
+      >
+        <FiBookmark size={19} fill="currentColor" aria-hidden="true" />
+      </button>
+    </div>
   );
 }
